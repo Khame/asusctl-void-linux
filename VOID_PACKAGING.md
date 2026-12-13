@@ -106,8 +106,8 @@ sudo sv down asusd
    subpackage and older revisions.
 
    ```sh
-   for pkg in hostdir/binpkgs/asusctl-6.5.0.20261210_13.x86_64.xbps \
-              hostdir/binpkgs/asusctl-plasma-6.5.0.20261210_13.x86_64.xbps; do
+   for pkg in hostdir/binpkgs/asusctl-6.5.0.20261210_14.x86_64.xbps \
+              hostdir/binpkgs/asusctl-plasma-6.5.0.20261210_14.x86_64.xbps; do
      xbps-rindex -S --privkey="$HOME/.config/Khame-void-repo-private.pem" \
        --signedby="Khame <khame.dev@protonmail.com>" "$pkg"
    done
@@ -119,12 +119,12 @@ sudo sv down asusd
 
    ```sh
    rm -f docs/asusctl-*.xbps docs/asusctl-*.xbps.sig2
-   cp hostdir/binpkgs/asusctl-6.5.0.20261210_13.x86_64.xbps \
-      hostdir/binpkgs/asusctl-6.5.0.20261210_13.x86_64.xbps.sig2 \
-      hostdir/binpkgs/asusctl-plasma-6.5.0.20261210_13.x86_64.xbps \
-      hostdir/binpkgs/asusctl-plasma-6.5.0.20261210_13.x86_64.xbps.sig2 docs/
-   xbps-rindex -a docs/asusctl-6.5.0.20261210_13.x86_64.xbps
-   xbps-rindex -a docs/asusctl-plasma-6.5.0.20261210_13.x86_64.xbps
+   cp hostdir/binpkgs/asusctl-6.5.0.20261210_14.x86_64.xbps \
+      hostdir/binpkgs/asusctl-6.5.0.20261210_14.x86_64.xbps.sig2 \
+      hostdir/binpkgs/asusctl-plasma-6.5.0.20261210_14.x86_64.xbps \
+      hostdir/binpkgs/asusctl-plasma-6.5.0.20261210_14.x86_64.xbps.sig2 docs/
+   xbps-rindex -a docs/asusctl-6.5.0.20261210_14.x86_64.xbps
+   xbps-rindex -a docs/asusctl-plasma-6.5.0.20261210_14.x86_64.xbps
    xbps-rindex -c docs
    xbps-rindex -s --privkey="$HOME/.config/Khame-void-repo-private.pem" \
      --signedby="Khame <khame.dev@protonmail.com>" docs

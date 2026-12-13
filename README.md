@@ -49,7 +49,7 @@ Updates come with `sudo xbps-install -Su`. Only x86_64 is built.
 Import the key first, then:
 
 ```sh
-sudo xbps-install --binary-package-url https://github.com/Khame/asusctl-void-linux/releases/download/v6.5.0/asusctl-6.5.0.20261210_13.x86_64.xbps
+sudo xbps-install --binary-package-url https://github.com/Khame/asusctl-void-linux/releases/download/v6.5.0/asusctl-6.5.0.20261210_14.x86_64.xbps
 ```
 
 This is for one install. Updates are manual. The release also has the `.sig2`
@@ -94,6 +94,9 @@ again after the new package is installed:
 sudo sv up asusd/log
 sudo sv up asusd
 ```
+
+From revision 14 the package prints the same instruction in `INSTALL.msg`, and
+`REMOVE.msg` repeats it for upgrades.
 
 ## What gets installed
 
@@ -186,7 +189,7 @@ The build files are not copied here. The single copy is
 
 Project: [OpenGamingCollective/asusctl](https://github.com/OpenGamingCollective/asusctl)
 
-Packaged version: `6.5.0.20261210_13`, commit
+Packaged version: `6.5.0.20261210_14`, commit
 `e2417f365584edbb8f63b88ed6e609785da7f544`
 
 License: MPL-2.0
