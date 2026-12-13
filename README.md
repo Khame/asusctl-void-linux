@@ -49,7 +49,7 @@ Updates come with `sudo xbps-install -Su`. Only x86_64 is built.
 Import the key first, then:
 
 ```sh
-sudo xbps-install --binary-package-url https://github.com/Khame/asusctl-void-linux/releases/download/v6.5.0/asusctl-6.5.0.20261116_12.x86_64.xbps
+sudo xbps-install --binary-package-url https://github.com/Khame/asusctl-void-linux/releases/download/v6.5.0/asusctl-6.5.0.20261210_13.x86_64.xbps
 ```
 
 This is for one install. Updates are manual. The release also has the `.sig2`
@@ -113,8 +113,8 @@ systemd and do nothing here.
 
 ## Patches
 
-Revision 12 carries seven patches on top of upstream
-`5346e184d09c5ed46e5dd16cdecedb7608393502`. I needed all of them on this
+Revision 13 carries seven patches on top of upstream
+`e2417f365584edbb8f63b88ed6e609785da7f544`. I needed all of them on this
 laptop.
 
 1. Upstream never registers the Aura logind `PrepareForSleep` handler, so the
@@ -160,8 +160,11 @@ RAM. Void x86_64 with glibc, kernel 7.3, XBPS 0.60.7, runit, Plasma 6.7.5 on
 Wayland. `asusd`, `asusctl` and `rog-control-center` run here every day.
 
 The revision 12 tray icons were checked with `rog-control-center` in a test
-D-Bus session. The sleep and hibernate code paths are unchanged from the tested
-snapshot, so the earlier suspend/resume and hibernation results still apply.
+D-Bus session, and that code is unchanged in revision 13. The Aura sleep
+handler and `asusd-user` are unchanged too, so the earlier suspend/resume and
+hibernation results still apply. Revision 13 adds a nvidia-powerd call to the
+wake path; on Void it does nothing, because there is no `systemctl`. No new
+sleep test was run for revision 13.
 
 I also installed it in a clean Void x86_64 LXC container to check the
 repository, the signature and the file layout. A container has no ASUS WMI
@@ -183,8 +186,8 @@ The build files are not copied here. The single copy is
 
 Project: [OpenGamingCollective/asusctl](https://github.com/OpenGamingCollective/asusctl)
 
-Packaged version: `6.5.0.20261116_12`, commit
-`5346e184d09c5ed46e5dd16cdecedb7608393502`
+Packaged version: `6.5.0.20261210_13`, commit
+`e2417f365584edbb8f63b88ed6e609785da7f544`
 
 License: MPL-2.0
 

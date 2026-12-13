@@ -26,13 +26,14 @@ The template defines `do_build()` as `cargo build --release --locked` and
 `do_check()` as `cargo test --workspace --locked`. It does not use
 `build_style=gnu-makefile`: the upstream default target only runs that cargo
 command, and its version probe uses `grep -P`, which Void's grep does not
-support.
+support. Both functions export `GETTEXT_SYSTEM=1`, so `gettext-sys` uses the
+gettext built into glibc instead of compiling a bundled copy.
 
 Upstream `make install` is not used. It installs systemd units, so `do_install`
 places every file by hand.
 
-The version is a git snapshot: `version=6.5.0.20261116` and
-`_commit=5346e184d09c5ed46e5dd16cdecedb7608393502`. `distfiles` uses
+The version is a git snapshot: `version=6.5.0.20261210` and
+`_commit=e2417f365584edbb8f63b88ed6e609785da7f544`. `distfiles` uses
 `${_commit}` and there is no `wrksrc`; `xbps-src` renames the extracted
 directory by itself.
 
@@ -105,8 +106,8 @@ sudo sv down asusd
    subpackage and older revisions.
 
    ```sh
-   for pkg in hostdir/binpkgs/asusctl-6.5.0.20261116_12.x86_64.xbps \
-              hostdir/binpkgs/asusctl-plasma-6.5.0.20261116_12.x86_64.xbps; do
+   for pkg in hostdir/binpkgs/asusctl-6.5.0.20261210_13.x86_64.xbps \
+              hostdir/binpkgs/asusctl-plasma-6.5.0.20261210_13.x86_64.xbps; do
      xbps-rindex -S --privkey="$HOME/.config/Khame-void-repo-private.pem" \
        --signedby="Khame <khame.dev@protonmail.com>" "$pkg"
    done
@@ -118,12 +119,12 @@ sudo sv down asusd
 
    ```sh
    rm -f docs/asusctl-*.xbps docs/asusctl-*.xbps.sig2
-   cp hostdir/binpkgs/asusctl-6.5.0.20261116_12.x86_64.xbps \
-      hostdir/binpkgs/asusctl-6.5.0.20261116_12.x86_64.xbps.sig2 \
-      hostdir/binpkgs/asusctl-plasma-6.5.0.20261116_12.x86_64.xbps \
-      hostdir/binpkgs/asusctl-plasma-6.5.0.20261116_12.x86_64.xbps.sig2 docs/
-   xbps-rindex -a docs/asusctl-6.5.0.20261116_12.x86_64.xbps
-   xbps-rindex -a docs/asusctl-plasma-6.5.0.20261116_12.x86_64.xbps
+   cp hostdir/binpkgs/asusctl-6.5.0.20261210_13.x86_64.xbps \
+      hostdir/binpkgs/asusctl-6.5.0.20261210_13.x86_64.xbps.sig2 \
+      hostdir/binpkgs/asusctl-plasma-6.5.0.20261210_13.x86_64.xbps \
+      hostdir/binpkgs/asusctl-plasma-6.5.0.20261210_13.x86_64.xbps.sig2 docs/
+   xbps-rindex -a docs/asusctl-6.5.0.20261210_13.x86_64.xbps
+   xbps-rindex -a docs/asusctl-plasma-6.5.0.20261210_13.x86_64.xbps
    xbps-rindex -c docs
    xbps-rindex -s --privkey="$HOME/.config/Khame-void-repo-private.pem" \
      --signedby="Khame <khame.dev@protonmail.com>" docs
