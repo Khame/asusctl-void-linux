@@ -6,8 +6,8 @@ installs no systemd units.
 
 ## Why this exists
 
-I wanted asusctl on my own laptop and Void runs runit, so the upstream units
-were no use. Nobody packaged it that way, so I built it, fixed the parts that
+I wanted asusctl on my own laptop and Void runs runit. The upstream units
+were no use. Nobody packaged it that way, and I built it, fixed the parts that
 broke here, and published it in case someone else needs the same thing.
 
 It is a personal project, not an official Void package, and there is no
@@ -27,7 +27,7 @@ sudo xbps-install -S
 sudo xbps-install asusctl
 ```
 
-The key sits inside the signed index, so xbps imports it without an extra
+The key sits inside the signed index. xbps imports it without an extra
 step. It ends up as
 `/var/db/xbps/keys/35:2b:06:7c:52:04:76:b1:4a:de:a0:8b:49:9c:e2:66.plist`.
 The same key is published as
@@ -60,20 +60,7 @@ file and the public key, fingerprint
 
 The package lives in
 [Khame/void-packages](https://github.com/Khame/void-packages), not here.
-
-```sh
-git clone --depth=1 https://github.com/void-linux/void-packages.git
-cd void-packages
-./xbps-src binary-bootstrap
-
-git clone --depth=1 https://github.com/Khame/void-packages.git /tmp/khame-void-packages
-cp -a /tmp/khame-void-packages/srcpkgs/asusctl srcpkgs/
-
-./xbps-src pkg asusctl
-sudo xbps-install --repository=hostdir/binpkgs asusctl
-```
-
-Do this when you want to change the template or build another revision.
+[VOID_PACKAGING.md](VOID_PACKAGING.md) has the build steps.
 
 ## Start the service
 
@@ -108,7 +95,7 @@ layouts, notification icons and scalable tray icons. The optional
 
 The widget covers Aura lighting, the battery charge limit and switching the
 keyboard and Aura off. It needs Plasma 6 and is installed separately. Without
-KDE the daemon and the CLI work on their own, so GNOME, XFCE, sway and a plain
+KDE the daemon and the CLI work on their own. GNOME, XFCE, sway and a plain
 console are fine.
 
 Upstream's `asus-shutdown` helper and its udev rule are left out. Both expect
@@ -120,7 +107,7 @@ Revision 13 carries seven patches on top of upstream
 `e2417f365584edbb8f63b88ed6e609785da7f544`. I needed all of them on this
 laptop.
 
-1. Upstream never registers the Aura logind `PrepareForSleep` handler, so the
+1. Upstream never registers the Aura logind `PrepareForSleep` handler. The
    keyboard stayed dark after suspend and hibernate. The patch registers it.
 2. `asusd-user` created its blocking D-Bus proxies inside the Tokio runtime and
    panicked at start with `Cannot start a runtime from within a runtime`.
@@ -130,14 +117,14 @@ laptop.
    transient `Off` written by desktop power management over the brightness I
    had picked.
 4. `asusd-user` always ran a 30 Hz Aura loop against `/xyz/ljones/Aura`, an
-   object only per-key keyboards have, so every login logged
+   object only per-key keyboards have. Every login logged
    `Unknown object '/xyz/ljones/Aura'`.
-5. `reload()` at startup restored the effect but not the brightness, so
+5. `reload()` at startup restored the effect but not the brightness.
    `asusctl leds get` and the GUI reported `Off` on a lit keyboard.
 6. elogind can send `PrepareForSleep(false)` more than once for one wake. The
    handler ran twice and reloaded the keyboard twice. The patch ignores an
    identical signal received within two seconds.
-7. The tray icon was a 512 px PNG that the panel scaled down, so the ROG mark
+7. The tray icon was a 512 px PNG that the panel scaled down. The ROG mark
    looked soft at 22 px and on HiDPI. The patch switches to `IconName` and
    three scalable SVGs that keep the GPU state colors.
 
@@ -164,14 +151,14 @@ Wayland. `asusd`, `asusctl` and `rog-control-center` run here every day.
 
 The revision 12 tray icons were checked with `rog-control-center` in a test
 D-Bus session, and that code is unchanged in revision 13. The Aura sleep
-handler and `asusd-user` are unchanged too, so the earlier suspend/resume and
+handler and `asusd-user` are unchanged too. The earlier suspend/resume and
 hibernation results still apply. Revision 13 adds a nvidia-powerd call to the
 wake path; on Void it does nothing, because there is no `systemctl`. No new
 sleep test was run for revision 13.
 
 I also installed it in a clean Void x86_64 LXC container to check the
 repository, the signature and the file layout. A container has no ASUS WMI
-device, so `asusd` exits with `MissingFunction("asus-nb-wmi not found")`. That
+device. `asusd` exits with `MissingFunction("asus-nb-wmi not found")`. That
 is expected.
 
 musl is untested.
@@ -179,7 +166,7 @@ musl is untested.
 ## Repository layout
 
 - `README.md`: this file
-- `VOID_PACKAGING.md`: how the template is put together, how a release is built
+- `VOID_PACKAGING.md`: how the template is put together and how to build it
 - `LICENSE`: MIT for what I wrote here
 
 The build files are not copied here. The single copy is

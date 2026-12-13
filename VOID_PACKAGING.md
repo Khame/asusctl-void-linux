@@ -26,10 +26,10 @@ The template defines `do_build()` as `cargo build --release --locked` and
 `do_check()` as `cargo test --workspace --locked`. It does not use
 `build_style=gnu-makefile`: the upstream default target only runs that cargo
 command, and its version probe uses `grep -P`, which Void's grep does not
-support. Both functions export `GETTEXT_SYSTEM=1`, so `gettext-sys` uses the
+support. Both functions export `GETTEXT_SYSTEM=1`. `gettext-sys` then uses the
 gettext built into glibc instead of compiling a bundled copy.
 
-Upstream `make install` is not used. It installs systemd units, so `do_install`
+Upstream `make install` is not used. It installs systemd units. `do_install`
 places every file by hand.
 
 The version is a git snapshot: `version=6.5.0.20261210` and
@@ -48,7 +48,7 @@ to remove the link manually.
 
 `asus-shutdown` is not installed either. It waits for a `PrepareForShutdown`
 signal from logind and then calls `systemctl`. Void's `/usr/bin/shutdown` never
-sends that signal, so the helper would never run.
+sends that signal. The helper would never run.
 
 runit takes the place of systemd: `/etc/sv/asusd` and `/etc/sv/asusd/log` come
 from `files/`. The logger creates `/var/log/asusd` itself, because empty
@@ -87,78 +87,12 @@ sudo sv status asusd
 sudo sv down asusd
 ```
 
-## Publishing a release
+Build pitfalls:
 
-1. Compare the upstream version with `version=` in the template. If it has not
-   changed, stop here.
-2. Update `version=`, `_commit=` and the `distfiles` URL, then let `xbps-src`
-   compute the new `checksum=`.
-3. Raise `revision=` when you change only the template and the upstream version
-   stays the same.
-4. Run `xlint srcpkgs/asusctl/template` and fix everything it reports.
-5. Build, install and test. Run the check stage with
-   `./xbps-src -Q -f pkg asustl`. In this tree, `XBPS_CHECK_PKGS=yes` alone
-   does not enable it; check the log for `running do_check`. If you replaced a
-   run script, restart the service and its logger separately;
-   `sudo sv restart asusd` leaves `asusd/log` running.
-6. Sign the packages you just built. Adjust the version and revision in both
-   paths. Do not use a bare `asusctl-*` glob: it also matches the plasma
-   subpackage and older revisions.
-
-   ```sh
-   for pkg in hostdir/binpkgs/asusctl-6.5.0.20261210_14.x86_64.xbps \
-              hostdir/binpkgs/asusctl-plasma-6.5.0.20261210_14.x86_64.xbps; do
-     xbps-rindex -S --privkey="$HOME/.config/Khame-void-repo-private.pem" \
-       --signedby="Khame <khame.dev@protonmail.com>" "$pkg"
-   done
-   ```
-
-7. Delete the old packages and their signatures from `docs/`, copy both new
-   pairs in and rebuild the index. Never pass an `asusctl-*.xbps` glob to
-   `xbps-rindex -a`; it also matches the plasma subpackage and old revisions.
-
-   ```sh
-   rm -f docs/asusctl-*.xbps docs/asusctl-*.xbps.sig2
-   cp hostdir/binpkgs/asusctl-6.5.0.20261210_14.x86_64.xbps \
-      hostdir/binpkgs/asusctl-6.5.0.20261210_14.x86_64.xbps.sig2 \
-      hostdir/binpkgs/asusctl-plasma-6.5.0.20261210_14.x86_64.xbps \
-      hostdir/binpkgs/asusctl-plasma-6.5.0.20261210_14.x86_64.xbps.sig2 docs/
-   xbps-rindex -a docs/asusctl-6.5.0.20261210_14.x86_64.xbps
-   xbps-rindex -a docs/asusctl-plasma-6.5.0.20261210_14.x86_64.xbps
-   xbps-rindex -c docs
-   xbps-rindex -s --privkey="$HOME/.config/Khame-void-repo-private.pem" \
-     --signedby="Khame <khame.dev@protonmail.com>" docs
-   ```
-
-8. Commit and push `Khame/void-packages`. GitHub Pages serves `docs/` from
-   `main`, so the repository appears at
-   `https://khame.github.io/void-packages/`.
-9. Attach the same `.xbps` and `.sig2` files to a release in this repository.
-   Update the release notes with the revision, the patch count and both package
-   names. Keep the old assets if you want a rollback. Update the version
-   numbers in `README.md`.
-
-Packages are signed with the Khame repository RSA key. The private key stays
-outside both repositories, for example at
-`~/.config/Khame-void-repo-private.pem` with mode `600`. The public key is
-copied to `docs/Khame-void-repo.pub` and `xbps-rindex -s` embeds it in the
-index. Nobody has to put a `.pem` into `/var/db/xbps/keys/`: `xbps` imports the
-key from the index on the first `xbps-install -S` and stores it as
-`<fingerprint>.plist`, currently
-`35:2b:06:7c:52:04:76:b1:4a:de:a0:8b:49:9c:e2:66.plist`. I never support
-`allow-unsigned`.
-
-`x86_64-repodata` has no signature of its own. `xbps` checks each package
-against the imported key. Only x86_64 is published.
-
-Three things I keep tripping over:
-
-- Empty directories do not survive `.xbps` creation, so `vmkdir var/log/asusd`
-  does nothing. Create the directory in the run script.
+- Empty directories do not survive `.xbps` creation. `vmkdir var/log/asusd`
+  does nothing, and the directory has to be created in the run script.
 - Building the same `version` and `revision` again needs
   `./xbps-src -f pkg asusctl`. Without `-f` the old package is reused.
-- `asusctl-*` also matches `asusctl-plasma-*`. Be explicit when signing,
-  copying or adding packages to the index.
 
 There is no CI on these repositories. Releases are built by hand.
 
